@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>45-Day Fitness Dashboard</title>
+<style>
+:root {
+  --green:#1D9E75; --green-light:#E1F5EE; --green-dark:#0F6E56;
+  --blue:#378ADD; --blue-light:#E6F1FB; --blue-dark:#185FA5;
+  --amber:#EF9F27; --amber-light:#FAEEDA; --amber-dark:#854F0B;
+  --red:#E24B4A; --red-light:#FCEBEB; --red-dark:#A32D2D;
+  --purple:#7F77DD; --purple-light:#EEEDFE; --purple-dark:#3C3489;
+  --coral:#D85A30;
+  --bg:#F5F5F3; --card:#FFFFFF; --text:#1A1A1A; --text2:#6B6B6B; --text3:#9B9B9B;
+  --border:rgba(0,0,0,0.09); --radius:14px; --nav-h:65px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;display:flex;flex-direction:column;}
+
+/* SCROLL CONTAINER */
+#scrollArea{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
+/* HEADER */
+.header{background:var(--green);padding:48px 20px 22px;position:relative;overflow:hidden;flex-shrink:0;}
+.header::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.08);}
+.header::after{content:'';position:absolute;bottom:-60px;left:20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.header-greet{font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:2px;}
+.header-name{font-size:21px;font-weight:700;color:#fff;}
+.day-badge{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#fff;font-size:12px;font-weight:700;padding:5px 13px;border-radius:20px;white-space:nowrap;}
+.weight-row{display:flex;align-items:flex-end;gap:6px;margin-bottom:12px;}
+.weight-now{font-size:40px;font-weight:700;color:#fff;line-height:1;}
+.weight-unit{font-size:17px;color:rgba(255,255,255,0.7);margin-bottom:5px;}
+.weight-arrow{font-size:17px;color:rgba(255,255,255,0.5);margin-bottom:5px;}
+.weight-goal{font-size:21px;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:5px;}
+.progress-label{font-size:12px;color:rgba(255,255,255,0.7);margin-bottom:6px;}
+.pbar-bg{width:100%;height:6px;background:rgba(255,255,255,0.2);border-radius:3px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:3px;background:rgba(255,255,255,0.9);transition:width .4s ease;}
+.header-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;}
+.h-stat{background:rgba(255,255,255,0.13);border-radius:10px;padding:9px;text-align:center;}
+.h-stat-val{font-size:14px;font-weight:700;color:#fff;}
+.h-stat-lab{font-size:10px;color:rgba(255,255,255,0.65);margin-top:2px;}
+
+/* PAGES */
+.page{display:none;padding-bottom:20px;}
+.page.active{display:block;}
+
+/* SECTIONS */
+.section{padding:0 16px;margin-top:16px;}
+.section-title{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+
+/* SLIDER */
+.slider-wrap{background:var(--card);margin:16px 16px 0;border-radius:var(--radius);padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.slider-title{font-size:13px;font-weight:600;color:var(--text);}
+.slider-day{font-size:13px;font-weight:700;color:var(--green);}
+input[type=range]{width:100%;height:4px;-webkit-appearance:none;appearance:none;background:#E0E0E0;border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--green);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--green);cursor:pointer;}
+.phase-markers{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:6px;}
+.phase-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:middle;}
+.phase-indicator{display:flex;gap:6px;padding:0 16px;margin-top:10px;}
+.pi-block{flex:1;height:4px;border-radius:2px;background:#E0E0E0;transition:background .3s;}
+.pi-block.done{background:var(--green);}
+.pi-block.active-phase{background:var(--amber);}
+
+/* METRIC GRID */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mcard{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.mcard-icon{font-size:20px;margin-bottom:8px;}
+.mcard-val{font-size:21px;font-weight:700;color:var(--text);line-height:1;}
+.mcard-unit{font-size:12px;font-weight:400;color:var(--text2);}
+.mcard-lab{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,0.06);overflow:hidden;}
+.card-header{padding:13px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.card-title{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px;}
+.card-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+
+/* SCHEDULE */
+.schedule-card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.schedule-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);}
+.schedule-row:last-child{border-bottom:none;}
+.schedule-time{font-size:12px;font-weight:700;color:var(--green);min-width:62px;}
+.schedule-act{font-size:13px;color:var(--text);font-weight:500;flex:1;}
+.schedule-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;}
+
+/* PHASE TIMELINE */
+.phase-timeline{padding:14px 16px;}
+.phase-block{display:flex;gap:12px;margin-bottom:14px;}
+.phase-block:last-child{margin-bottom:0;}
+.phase-line-col{display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;}
+.phase-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.phase-line{width:2px;background:var(--border);flex:1;margin:4px 0;min-height:14px;}
+.phase-content{flex:1;padding-top:4px;}
+.phase-days{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;}
+.phase-title-t{font-size:14px;font-weight:700;color:var(--text);}
+.phase-desc-t{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5;}
+
+/* MEAL LIST */
+.meal-item{display:flex;align-items:flex-start;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);}
+.meal-item:last-child{border-bottom:none;}
+.meal-time{font-size:11px;color:var(--text3);font-weight:500;min-width:52px;}
+.meal-dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:5px;flex-shrink:0;}
+.meal-body{flex:1;}
+.meal-name{font-size:13px;font-weight:600;color:var(--text);}
+.meal-desc{font-size:11px;color:var(--text2);line-height:1.5;margin-top:2px;}
+.meal-kcal{font-size:11px;font-weight:700;color:var(--green-dark);background:var(--green-light);padding:3px 9px;border-radius:12px;white-space:nowrap;flex-shrink:0;}
+
+/* MACROS */
+.macro-section{padding:14px 16px;}
+.macro-donut-row{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.macro-bar-group{flex:1;}
+.macro-bar-item{margin-bottom:10px;}
+.macro-bar-item:last-child{margin-bottom:0;}
+.macro-bar-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+.macro-bar-name{color:var(--text2);font-weight:500;}
+.macro-bar-val{font-weight:700;color:var(--text);}
+.macro-bar-track{height:7px;background:#F0F0F0;border-radius:4px;overflow:hidden;}
+.macro-bar-fill{height:100%;border-radius:4px;}
+
+/* AVOID/GOOD GRIDS */
+.avoid-grid,.good-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px;}
+.avoid-item{background:var(--red-light);border-radius:8px;padding:9px 10px;display:flex;align-items:center;gap:6px;}
+.avoid-text{font-size:11px;color:var(--red-dark);font-weight:600;}
+.good-item{background:var(--green-light);border-radius:8px;padding:9px 10px;display:flex;align-items:center;gap:6px;}
+.good-text{font-size:11px;color:var(--green-dark);font-weight:600;}
+
+/* TABS */
+.tab-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{font-size:13px;font-weight:500;padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent;}
+.tab-btn.active{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* SPLIT GRID */
+.split-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:12px 14px;}
+.split-box{border-radius:8px;padding:8px 5px;text-align:center;border:1.5px solid var(--border);}
+.split-day-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;}
+.split-muscle-lbl{font-size:9.5px;font-weight:600;color:var(--text);margin-top:4px;line-height:1.3;}
+.split-type-lbl{font-size:9px;color:var(--text3);margin-top:3px;}
+
+/* EXERCISE LIST */
+.ex-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);}
+.ex-item:last-child{border-bottom:none;}
+.ex-num{width:24px;height:24px;border-radius:50%;background:var(--blue-light);color:var(--blue-dark);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ex-name{font-size:13px;color:var(--text);flex:1;font-weight:500;}
+.ex-sets{font-size:11px;color:var(--text2);white-space:nowrap;}
+
+/* TARGETS */
+.targets-section{padding:14px 16px;}
+.target-item{margin-bottom:14px;}
+.target-item:last-child{margin-bottom:0;}
+.target-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.target-name{font-size:13px;font-weight:500;color:var(--text);}
+.target-val{font-size:13px;font-weight:700;color:var(--text);}
+.target-track{height:8px;background:#F0F0F0;border-radius:4px;overflow:hidden;}
+.target-fill{height:100%;border-radius:4px;}
+
+/* TIPS */
+.tip-item{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);}
+.tip-item:last-child{border-bottom:none;}
+.tip-emoji{font-size:19px;flex-shrink:0;}
+.tip-body{flex:1;}
+.tip-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.tip-desc{font-size:11px;color:var(--text2);line-height:1.55;}
+
+/* BOTTOM NAV */
+.bottom-nav{height:var(--nav-h);background:var(--card);border-top:1px solid var(--border);display:flex;flex-shrink:0;z-index:100;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:none;padding:6px 0;color:var(--text3);transition:color .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.nav-item.active{color:var(--green);}
+.nav-icon{font-size:22px;line-height:1;}
+.nav-label{font-size:10px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div id="scrollArea">
+
+<!-- HEADER (always visible) -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-greet">Good morning 👋</div>
+      <div class="header-name">Your Fitness Plan</div>
+    </div>
+    <div class="day-badge" id="dayBadge">Day 1 / 45</div>
+  </div>
+  <div class="weight-row">
+    <span class="weight-now">94</span>
+    <span class="weight-unit">kg</span>
+    <span class="weight-arrow">→</span>
+    <span class="weight-goal">85 kg</span>
+  </div>
+  <div class="progress-label" id="progLabel">Progress: 2% complete</div>
+  <div class="pbar-bg"><div class="pbar-fill" id="headerBar" style="width:2%"></div></div>
+  <div class="header-stats">
+    <div class="h-stat"><div class="h-stat-val">5:15 AM</div><div class="h-stat-lab">Gym start</div></div>
+    <div class="h-stat"><div class="h-stat-val">1,800</div><div class="h-stat-lab">kcal / day</div></div>
+    <div class="h-stat"><div class="h-stat-val">110g</div><div class="h-stat-lab">Protein</div></div>
+  </div>
+</div>
+
+<!-- ========== PAGE: HOME ========== -->
+<div class="page active" id="page-home">
+
+  <div class="slider-wrap">
+    <div class="slider-header">
+      <span class="slider-title">45-day journey</span>
+      <span class="slider-day" id="sliderLabel">Day 1 — Phase 1</span>
+    </div>
+    <input type="range" min="1" max="45" value="1" id="daySlider">
+    <div class="phase-markers">
+      <span><span class="phase-dot" style="background:var(--green)"></span>Foundation</span>
+      <span><span class="phase-dot" style="background:var(--blue)"></span>Strength</span>
+      <span><span class="phase-dot" style="background:var(--red)"></span>Peak Burn</span>
+    </div>
+  </div>
+  <div class="phase-indicator">
+    <div class="pi-block active-phase" id="pi1"></div>
+    <div class="pi-block" id="pi2"></div>
+    <div class="pi-block" id="pi3"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Today's targets</div>
+    <div class="metric-grid">
+      <div class="mcard"><div class="mcard-icon">🔥</div><div class="mcard-val">1,800 <span class="mcard-unit">kcal</span></div><div class="mcard-lab">~500 kcal deficit</div></div>
+      <div class="mcard"><div class="mcard-icon">💪</div><div class="mcard-val">110 <span class="mcard-unit">g</span></div><div class="mcard-lab">Protein target</div></div>
+      <div class="mcard"><div class="mcard-icon">💧</div><div class="mcard-val">3–4 <span class="mcard-unit">L</span></div><div class="mcard-lab">Water daily</div></div>
+      <div class="mcard"><div class="mcard-icon">🚶</div><div class="mcard-val">8,000<span class="mcard-unit">+</span></div><div class="mcard-lab">Steps / day</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Today's schedule</div>
+    <div class="schedule-card">
+      <div class="schedule-row"><span class="schedule-time">5:00 AM</span><span class="schedule-act">Pre-workout snack</span><span class="schedule-tag" style="background:var(--green-light);color:var(--green-dark)">Eat</span></div>
+      <div class="schedule-row"><span class="schedule-time">5:15 AM</span><span class="schedule-act">Gym — <span id="scheduleWorkout" style="color:var(--blue);font-weight:600">Chest + Triceps</span></span><span class="schedule-tag" style="background:var(--blue-light);color:var(--blue-dark)">Gym</span></div>
+      <div class="schedule-row"><span class="schedule-time">6:30 AM</span><span class="schedule-act">Post-workout meal</span><span class="schedule-tag" style="background:var(--green-light);color:var(--green-dark)">Eat</span></div>
+      <div class="schedule-row"><span class="schedule-time">8:00 AM</span><span class="schedule-act">Breakfast</span><span class="schedule-tag" style="background:var(--green-light);color:var(--green-dark)">Eat</span></div>
+      <div class="schedule-row"><span class="schedule-time">1:00 PM</span><span class="schedule-act">Lunch</span><span class="schedule-tag" style="background:var(--green-light);color:var(--green-dark)">Eat</span></div>
+      <div class="schedule-row"><span class="schedule-time">7:30 PM</span><span class="schedule-act">Dinner (before 8 PM)</span><span class="schedule-tag" style="background:var(--amber-light);color:var(--amber-dark)">Important</span></div>
+      <div class="schedule-row"><span class="schedule-time">9:00 PM</span><span class="schedule-act">Haldi milk / herbal tea</span><span class="schedule-tag" style="background:var(--purple-light);color:var(--purple-dark)">Sleep prep</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3-Phase plan</div>
+    <div class="card">
+      <div class="phase-timeline">
+        <div class="phase-block">
+          <div class="phase-line-col"><div class="phase-circle" style="background:var(--green)">1</div><div class="phase-line"></div></div>
+          <div class="phase-content"><div class="phase-days">Days 1–15</div><div class="phase-title-t">Foundation & Fat Burn</div><div class="phase-desc-t">Build gym habit · Full body + Push/Pull splits · Moderate weights, higher reps · Cardio base</div></div>
+        </div>
+        <div class="phase-block">
+          <div class="phase-line-col"><div class="phase-circle" style="background:var(--blue)">2</div><div class="phase-line"></div></div>
+          <div class="phase-content"><div class="phase-days">Days 16–30</div><div class="phase-title-t">Strength + Intensity</div><div class="phase-desc-t">Push/pull 5-day split · Supersets · Heavier compound lifts · HIIT cardio added</div></div>
+        </div>
+        <div class="phase-block">
+          <div class="phase-line-col"><div class="phase-circle" style="background:var(--red)">3</div></div>
+          <div class="phase-content"><div class="phase-days">Days 31–45</div><div class="phase-title-t">Peak Burn & Definition</div><div class="phase-desc-t">HIIT finishers every session · Circuit training · Maximum fat burn</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- END PAGE HOME -->
+
+<!-- ========== PAGE: DIET ========== -->
+<div class="page" id="page-diet">
+
+  <div class="section" style="margin-top:20px">
+    <div class="section-title">Macros breakdown</div>
+    <div class="card">
+      <div class="macro-section">
+        <div class="macro-donut-row">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="36" fill="none" stroke="#F0F0F0" stroke-width="16"/>
+            <circle cx="45" cy="45" r="36" fill="none" stroke="#378ADD" stroke-width="16" stroke-dasharray="113 113" stroke-dashoffset="0" transform="rotate(-90 45 45)"/>
+            <circle cx="45" cy="45" r="36" fill="none" stroke="#1D9E75" stroke-width="16" stroke-dasharray="54 172" stroke-dashoffset="-113" transform="rotate(-90 45 45)"/>
+            <circle cx="45" cy="45" r="36" fill="none" stroke="#EF9F27" stroke-width="16" stroke-dasharray="59 167" stroke-dashoffset="-167" transform="rotate(-90 45 45)"/>
+            <text x="45" y="41" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1A1A" font-family="-apple-system,sans-serif">1800</text>
+            <text x="45" y="55" text-anchor="middle" font-size="10" fill="#9B9B9B" font-family="-apple-system,sans-serif">kcal</text>
+          </svg>
+          <div class="macro-bar-group">
+            <div class="macro-bar-item"><div class="macro-bar-header"><span class="macro-bar-name">Carbs</span><span class="macro-bar-val">225g</span></div><div class="macro-bar-track"><div class="macro-bar-fill" style="width:50%;background:var(--blue)"></div></div></div>
+            <div class="macro-bar-item"><div class="macro-bar-header"><span class="macro-bar-name">Protein</span><span class="macro-bar-val">110g</span></div><div class="macro-bar-track"><div class="macro-bar-fill" style="width:24%;background:var(--green)"></div></div></div>
+            <div class="macro-bar-item"><div class="macro-bar-header"><span class="macro-bar-name">Fats</span><span class="macro-bar-val">50g</span></div><div class="macro-bar-track"><div class="macro-bar-fill" style="width:26%;background:var(--amber)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Full day meal plan</div>
+    <div class="card">
+      <div class="meal-item"><span class="meal-time">5:00 AM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Pre-workout</div><div class="meal-desc">1 banana or soaked almonds + raisins · Never train empty</div></div><div class="meal-kcal">80 kcal</div></div>
+      <div class="meal-item"><span class="meal-time">6:30 AM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Post-workout</div><div class="meal-desc">Low-fat milk + curd + 1 fruit · Protein within 45 min</div></div><div class="meal-kcal">320 kcal</div></div>
+      <div class="meal-item"><span class="meal-time">8:00 AM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Breakfast</div><div class="meal-desc">Moong dal cheela / oats upma / besan chilla + green tea</div></div><div class="meal-kcal">350 kcal</div></div>
+      <div class="meal-item"><span class="meal-time">11:00 AM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Mid-morning snack</div><div class="meal-desc">1 fruit (apple / guava / papaya) + 5 almonds or sprouts</div></div><div class="meal-kcal">120 kcal</div></div>
+      <div class="meal-item"><span class="meal-time">1:00 PM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Lunch</div><div class="meal-desc">2 whole wheat roti + dal + sabzi + salad + curd</div></div><div class="meal-kcal">500 kcal</div></div>
+      <div class="meal-item"><span class="meal-time">4:30 PM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Evening snack</div><div class="meal-desc">Roasted chana (30g) or makhana + green tea / chaas</div></div><div class="meal-kcal">150 kcal</div></div>
+      <div class="meal-item"><span class="meal-time">7:30 PM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Dinner</div><div class="meal-desc">2 roti + sabzi + dal or 100g paneer + salad · Before 8 PM</div></div><div class="meal-kcal">430 kcal</div></div>
+      <div class="meal-item"><span class="meal-time">9:00 PM</span><div class="meal-dot"></div><div class="meal-body"><div class="meal-name">Post-dinner</div><div class="meal-desc">Warm haldi milk (low fat) or herbal tea</div></div><div class="meal-kcal">50 kcal</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Foods to avoid ❌</div>
+    <div class="card">
+      <div class="avoid-grid">
+        <div class="avoid-item"><span style="font-size:15px">🍞</span><span class="avoid-text">Maida / white flour</span></div>
+        <div class="avoid-item"><span style="font-size:15px">🥤</span><span class="avoid-text">Sugary drinks / juices</span></div>
+        <div class="avoid-item"><span style="font-size:15px">🍟</span><span class="avoid-text">Fried snacks</span></div>
+        <div class="avoid-item"><span style="font-size:15px">🍪</span><span class="avoid-text">Packaged biscuits</span></div>
+        <div class="avoid-item"><span style="font-size:15px">🧈</span><span class="avoid-text">Full-fat cream / butter</span></div>
+        <div class="avoid-item"><span style="font-size:15px">🌙</span><span class="avoid-text">Dinner after 8 PM</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Best protein sources ✅</div>
+    <div class="card">
+      <div class="good-grid">
+        <div class="good-item"><span style="font-size:15px">🧆</span><span class="good-text">Paneer (low-fat)</span></div>
+        <div class="good-item"><span style="font-size:15px">🫘</span><span class="good-text">Dal (all types)</span></div>
+        <div class="good-item"><span style="font-size:15px">🫘</span><span class="good-text">Rajma / Chole</span></div>
+        <div class="good-item"><span style="font-size:15px">🌱</span><span class="good-text">Sprouts / Moong</span></div>
+        <div class="good-item"><span style="font-size:15px">🥛</span><span class="good-text">Low-fat curd / milk</span></div>
+        <div class="good-item"><span style="font-size:15px">🌿</span><span class="good-text">Soy chunks / Tofu</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- END PAGE DIET -->
+
+<!-- ========== PAGE: WORKOUT ========== -->
+<div class="page" id="page-workout">
+
+  <div class="section" style="margin-top:20px">
+    <div class="section-title">Weekly split</div>
+    <div class="tab-bar" id="phaseTabs">
+      <button class="tab-btn active" data-phase="p1">Phase 1</button>
+      <button class="tab-btn" data-phase="p2">Phase 2</button>
+      <button class="tab-btn" data-phase="p3">Phase 3</button>
+    </div>
+    <div class="card" style="margin-top:10px"><div class="split-grid" id="splitGrid"></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Workout detail</div>
+    <div class="tab-bar" id="dayTabs">
+      <button class="tab-btn active" data-dayidx="0">Mon</button>
+      <button class="tab-btn" data-dayidx="1">Tue</button>
+      <button class="tab-btn" data-dayidx="2">Wed</button>
+      <button class="tab-btn" data-dayidx="3">Thu</button>
+      <button class="tab-btn" data-dayidx="4">Fri</button>
+      <button class="tab-btn" data-dayidx="5">Sat</button>
+      <button class="tab-btn" data-dayidx="6">Sun</button>
+    </div>
+    <div class="card" style="margin-top:10px" id="workoutCard"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Gym timing breakdown</div>
+    <div class="schedule-card">
+      <div class="schedule-row"><span class="schedule-time">5:00 AM</span><span class="schedule-act">Pre-workout snack</span><span class="schedule-tag" style="background:var(--green-light);color:var(--green-dark)">Fuel</span></div>
+      <div class="schedule-row"><span class="schedule-time">5:15 AM</span><span class="schedule-act">Warm-up (8–10 min)</span><span class="schedule-tag" style="background:var(--amber-light);color:var(--amber-dark)">Warm</span></div>
+      <div class="schedule-row"><span class="schedule-time">5:25 AM</span><span class="schedule-act">Main workout (50 min)</span><span class="schedule-tag" style="background:var(--blue-light);color:var(--blue-dark)">Train</span></div>
+      <div class="schedule-row"><span class="schedule-time">6:15 AM</span><span class="schedule-act">Cardio / HIIT finisher (10 min)</span><span class="schedule-tag" style="background:var(--red-light);color:var(--red-dark)">Burn</span></div>
+      <div class="schedule-row"><span class="schedule-time">6:25 AM</span><span class="schedule-act">Cool-down + stretch</span><span class="schedule-tag" style="background:var(--purple-light);color:var(--purple-dark)">Rest</span></div>
+      <div class="schedule-row"><span class="schedule-time">6:30 AM</span><span class="schedule-act">Post-workout meal (within 45 min)</span><span class="schedule-tag" style="background:var(--green-light);color:var(--green-dark)">Eat</span></div>
+    </div>
+  </div>
+
+</div>
+<!-- END PAGE WORKOUT -->
+
+<!-- ========== PAGE: TIPS ========== -->
+<div class="page" id="page-tips">
+
+  <div class="section" style="margin-top:20px">
+    <div class="section-title">Daily targets</div>
+    <div class="card">
+      <div class="targets-section">
+        <div class="target-item"><div class="target-header"><span class="target-name">💧 Water intake</span><span class="target-val">3–4 L</span></div><div class="target-track"><div class="target-fill" style="width:80%;background:var(--blue)"></div></div></div>
+        <div class="target-item"><div class="target-header"><span class="target-name">🚶 Steps / walk</span><span class="target-val">8,000+</span></div><div class="target-track"><div class="target-fill" style="width:60%;background:var(--green)"></div></div></div>
+        <div class="target-item"><div class="target-header"><span class="target-name">😴 Sleep</span><span class="target-val">7–8 hrs</span></div><div class="target-track"><div class="target-fill" style="width:85%;background:var(--purple)"></div></div></div>
+        <div class="target-item"><div class="target-header"><span class="target-name">🔥 Calorie goal</span><span class="target-val">1,800 kcal</span></div><div class="target-track"><div class="target-fill" style="width:90%;background:var(--coral)"></div></div></div>
+        <div class="target-item"><div class="target-header"><span class="target-name">💪 Protein target</span><span class="target-val">110g</span></div><div class="target-track"><div class="target-fill" style="width:75%;background:var(--amber)"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Key tips for success</div>
+    <div class="card">
+      <div class="tip-item"><div class="tip-emoji">⏰</div><div class="tip-body"><div class="tip-title">Pre-workout by 5:00 AM</div><div class="tip-desc">Eat a small snack (banana / soaked almonds) before every gym session. Never train on an empty stomach — it breaks muscle.</div></div></div>
+      <div class="tip-item"><div class="tip-emoji">🥛</div><div class="tip-body"><div class="tip-title">Post-workout within 45 min</div><div class="tip-desc">Protein meal right after gym is critical. Curd + fruit or low-fat milk. This is when muscles repair and grow the most.</div></div></div>
+      <div class="tip-item"><div class="tip-emoji">🌙</div><div class="tip-body"><div class="tip-title">Dinner before 8 PM</div><div class="tip-desc">Late eating stops fat burn during sleep. 7–8 hrs sleep is when 70% of fat burning and muscle building happens.</div></div></div>
+      <div class="tip-item"><div class="tip-emoji">💧</div><div class="tip-body"><div class="tip-title">3–4 litres of water daily</div><div class="tip-desc">Hydration boosts metabolism by 30%. Drink warm water in the morning, sip throughout. Avoid cold water after workout.</div></div></div>
+      <div class="tip-item"><div class="tip-emoji">🏃</div><div class="tip-body"><div class="tip-title">Weekends: walk 30 min</div><div class="tip-desc">Saturday & Sunday — no gym but don't be sedentary. A 30-min brisk walk keeps metabolism active on rest days.</div></div></div>
+      <div class="tip-item"><div class="tip-emoji">🍳</div><div class="tip-body"><div class="tip-title">Cook in 1 tsp oil per meal</div><div class="tip-desc">Use mustard oil or olive oil only. Each extra tsp = 45 kcal. 3 extra tsp a day = 135 wasted kcal — avoid it.</div></div></div>
+      <div class="tip-item"><div class="tip-emoji">📉</div><div class="tip-body"><div class="tip-title">Track weekly, not daily</div><div class="tip-desc">Weight fluctuates daily due to water. Weigh yourself once a week, same time, same day. Expect 0.4–0.5 kg loss per week.</div></div></div>
+    </div>
+  </div>
+
+</div>
+<!-- END PAGE TIPS -->
+
+</div><!-- end scrollArea -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" data-page="home">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Home</span>
+  </button>
+  <button class="nav-item" id="nav-diet" data-page="diet">
+    <span class="nav-icon">🥗</span>
+    <span class="nav-label">Diet</span>
+  </button>
+  <button class="nav-item" id="nav-workout" data-page="workout">
+    <span class="nav-icon">🏋️</span>
+    <span class="nav-label">Workout</span>
+  </button>
+  <button class="nav-item" id="nav-tips" data-page="tips">
+    <span class="nav-icon">💡</span>
+    <span class="nav-label">Tips</span>
+  </button>
+</nav>
+
+<script>
+/* ---- DATA ---- */
+var workoutData = {
+  p1:[
+    {focus:"Chest + Triceps",badge:"Strength",bc:"#E6F1FB",btc:"#185FA5",ex:[{n:"Warm-up: treadmill/cycling",s:"10 min"},{n:"Flat bench press (BB/DB)",s:"3 × 12–15"},{n:"Incline dumbbell press",s:"3 × 12"},{n:"Cable chest fly",s:"3 × 15"},{n:"Push-ups",s:"3 × 15–20"},{n:"Tricep pushdown (cable)",s:"3 × 15"},{n:"Overhead tricep extension",s:"3 × 12"},{n:"Cool-down stretch",s:"5 min"}]},
+    {focus:"Back + Biceps",badge:"Strength",bc:"#E1F5EE",btc:"#0F6E56",ex:[{n:"Warm-up: row machine",s:"10 min"},{n:"Lat pulldown (wide grip)",s:"3 × 12–15"},{n:"Seated cable row",s:"3 × 12"},{n:"DB bent-over row",s:"3 × 12/arm"},{n:"Assisted pull-ups",s:"3 × 10"},{n:"Barbell curl",s:"3 × 12"},{n:"Hammer curl",s:"3 × 12"},{n:"Cool-down",s:"5 min"}]},
+    {focus:"Legs + Core",badge:"Strength",bc:"#FAEEDA",btc:"#854F0B",ex:[{n:"Warm-up: cycling",s:"10 min"},{n:"Barbell squat",s:"4 × 12–15"},{n:"Leg press machine",s:"3 × 15"},{n:"Walking lunges",s:"3 × 12/leg"},{n:"Leg curl (hamstring)",s:"3 × 12"},{n:"Calf raises",s:"3 × 20"},{n:"Plank",s:"3 × 45–60 sec"},{n:"Crunches + leg raise",s:"3 × 15"}]},
+    {focus:"Shoulders + Abs",badge:"Strength",bc:"#EEEDFE",btc:"#3C3489",ex:[{n:"Warm-up",s:"8 min"},{n:"Dumbbell OHP (seated)",s:"4 × 12"},{n:"Lateral raises",s:"3 × 15"},{n:"Front raises",s:"3 × 12"},{n:"Face pulls (cable)",s:"3 × 15"},{n:"Arnold press",s:"3 × 10"},{n:"Cable crunch",s:"3 × 15"},{n:"Russian twist",s:"3 × 20"}]},
+    {focus:"Cardio + Full Body",badge:"Cardio",bc:"#FAECE7",btc:"#993C1D",ex:[{n:"Treadmill jog (moderate)",s:"20 min"},{n:"HIIT: 30 sec sprint / 90 sec walk",s:"8 rounds"},{n:"Goblet squat",s:"3 × 15"},{n:"Dumbbell press",s:"3 × 12"},{n:"Burpees",s:"3 × 10"},{n:"Cool-down + stretch",s:"10 min"}]},
+    {focus:"Rest Day",badge:"Rest",bc:"#F1EFE8",btc:"#5F5E5A",ex:[{n:"Light 30 min walk",s:"Active rest"},{n:"Full body stretching",s:"15–20 min"},{n:"Hydrate 3–4L water",s:"Must"},{n:"Sleep 7–8 hours",s:"Recovery"}]},
+    {focus:"Rest Day",badge:"Rest",bc:"#F1EFE8",btc:"#5F5E5A",ex:[{n:"Light 30 min walk",s:"Recommended"},{n:"Meal prep for week",s:"Plan ahead"},{n:"Full body stretch",s:"20 min"},{n:"Early sleep (9:30 PM)",s:"For 5:15 AM gym"}]}
+  ],
+  p2:[
+    {focus:"Push Day",badge:"Moderate",bc:"#E6F1FB",btc:"#185FA5",ex:[{n:"Bench press (heavier)",s:"4 × 8–10"},{n:"Incline DB press",s:"3 × 10"},{n:"SUPERSET: Cable fly + Push-ups",s:"3 × 12+15"},{n:"Seated OHP",s:"3 × 10"},{n:"Lateral raises (drop set)",s:"3 × 15→12→10"},{n:"Tricep dips / pushdown",s:"3 × 12"}]},
+    {focus:"Pull Day",badge:"Moderate",bc:"#E1F5EE",btc:"#0F6E56",ex:[{n:"Pull-ups (assisted/weighted)",s:"4 × 8–10"},{n:"Bent-over barbell row",s:"4 × 8–10"},{n:"Cable row (wide grip)",s:"3 × 12"},{n:"SUPERSET: Face pull + Rear delt",s:"3 × 15+12"},{n:"Barbell curl",s:"3 × 8–10"},{n:"Incline DB curl",s:"3 × 12"}]},
+    {focus:"Legs Heavy",badge:"Heavy",bc:"#FAEEDA",btc:"#854F0B",ex:[{n:"Barbell back squat (heavy)",s:"4 × 6–8"},{n:"Romanian deadlift",s:"4 × 10"},{n:"Leg press (heavy)",s:"3 × 12"},{n:"Bulgarian split squat",s:"3 × 10/leg"},{n:"Leg curl + extension",s:"3 × 12 each"},{n:"Plank + side plank",s:"3 × 60 sec"}]},
+    {focus:"Push Day 2",badge:"Heavy",bc:"#EEEDFE",btc:"#3C3489",ex:[{n:"Incline barbell press",s:"4 × 8–10"},{n:"Weighted dips",s:"3 × 8–10"},{n:"Machine chest press",s:"3 × 12"},{n:"SUPERSET: OHP + upright row",s:"3 × 10+12"},{n:"Skull crushers",s:"3 × 10"},{n:"Cable overhead extension",s:"3 × 12"}]},
+    {focus:"Pull + HIIT",badge:"HIIT",bc:"#FAECE7",btc:"#993C1D",ex:[{n:"Conventional deadlift",s:"4 × 6–8"},{n:"T-bar row",s:"3 × 10"},{n:"Single-arm DB row",s:"3 × 10/arm"},{n:"Hammer curl + rope curl",s:"3 × 12 each"},{n:"HIIT: 20 sec on / 40 sec off",s:"8 rounds"},{n:"Cool-down stretch",s:"8 min"}]},
+    {focus:"Rest Day",badge:"Rest",bc:"#F1EFE8",btc:"#5F5E5A",ex:[{n:"30 min brisk walk",s:"Active rest"},{n:"Stretching",s:"20 min"},{n:"Hydrate 3–4L",s:"Recovery"}]},
+    {focus:"Rest Day",badge:"Rest",bc:"#F1EFE8",btc:"#5F5E5A",ex:[{n:"30 min walk",s:"Active rest"},{n:"Meal prep",s:"For the week"},{n:"Sleep early",s:"9:30 PM"}]}
+  ],
+  p3:[
+    {focus:"Upper A (Circuit)",badge:"Circuit",bc:"#E6F1FB",btc:"#185FA5",ex:[{n:"CIRCUIT ×4: Bench+Pull-ups+Push-ups+Row",s:"4 rounds × 10 each"},{n:"Incline press (heavy)",s:"3 × 8"},{n:"Cable row (heavy)",s:"3 × 8"},{n:"HIIT finisher: Battle ropes/Burpees",s:"5 × 30 sec on/off"}]},
+    {focus:"Lower A (Quads)",badge:"Heavy",bc:"#FAEEDA",btc:"#854F0B",ex:[{n:"Barbell squat (heavy)",s:"5 × 5"},{n:"Walking lunges with DB",s:"3 × 12/leg"},{n:"Leg press (volume)",s:"4 × 15"},{n:"Jump squats",s:"3 × 15"},{n:"Calf raises (standing + seated)",s:"4 × 20"}]},
+    {focus:"Upper B (Shoulders)",badge:"Strength",bc:"#EEEDFE",btc:"#3C3489",ex:[{n:"Barbell OHP (heavy)",s:"4 × 6–8"},{n:"Deadlift variation",s:"4 × 6"},{n:"Lateral + front + rear delt",s:"3 × 12 each"},{n:"Lat pulldown (close grip)",s:"3 × 10"},{n:"Abs circuit",s:"3 rounds"}]},
+    {focus:"Lower B + HIIT",badge:"HIIT",bc:"#FAECE7",btc:"#993C1D",ex:[{n:"Romanian deadlift (heavy)",s:"4 × 8"},{n:"Bulgarian split squat",s:"3 × 10/leg"},{n:"Step-ups with dumbbells",s:"3 × 12/leg"},{n:"Leg curl (heavy)",s:"3 × 10"},{n:"Sprint intervals 30/60",s:"10 rounds"}]},
+    {focus:"Full Body HIIT (Peak)",badge:"Peak",bc:"#FCEBEB",btc:"#A32D2D",ex:[{n:"CIRCUIT ×5: Burpees+Jump squat+Push-ups+Row+Climbers",s:"5 rounds"},{n:"Deadlift (max weight)",s:"1 × 5 reps"},{n:"Bench press (max weight)",s:"1 × 5 reps"},{n:"Treadmill run",s:"15 min"},{n:"Full body stretch",s:"10 min"}]},
+    {focus:"Rest Day",badge:"Rest",bc:"#F1EFE8",btc:"#5F5E5A",ex:[{n:"30 min walk",s:"Active rest"},{n:"Deep stretching",s:"20 min"},{n:"Hydrate 4L",s:"Recovery"}]},
+    {focus:"Rest Day",badge:"Rest",bc:"#F1EFE8",btc:"#5F5E5A",ex:[{n:"30 min walk",s:"Active rest"},{n:"Meal prep",s:"For the week"},{n:"Sleep 8 hours",s:"Full recovery"}]}
+  ]
+};
+
+var splits = {
+  p1:[{day:"Mon",muscle:"Chest + Triceps",type:"Strength"},{day:"Tue",muscle:"Back + Biceps",type:"Strength"},{day:"Wed",muscle:"Legs + Core",type:"Strength"},{day:"Thu",muscle:"Shoulders + Abs",type:"Strength"},{day:"Fri",muscle:"Cardio + Full Body",type:"Cardio"}],
+  p2:[{day:"Mon",muscle:"Push Day",type:"Strength"},{day:"Tue",muscle:"Pull Day",type:"Strength"},{day:"Wed",muscle:"Legs Heavy",type:"Heavy"},{day:"Thu",muscle:"Push Day 2",type:"Heavy"},{day:"Fri",muscle:"Pull + HIIT",type:"HIIT"}],
+  p3:[{day:"Mon",muscle:"Upper A Circuit",type:"Circuit"},{day:"Tue",muscle:"Lower A Quads",type:"Heavy"},{day:"Wed",muscle:"Upper B Shoulders",type:"Strength"},{day:"Thu",muscle:"Lower B + HIIT",type:"HIIT"},{day:"Fri",muscle:"Full Body HIIT",type:"Peak"}]
+};
+
+var dayFocusByPhase = {
+  p1:["Chest + Triceps","Back + Biceps","Legs + Core","Shoulders + Abs","Cardio + Full Body"],
+  p2:["Push Day","Pull Day","Legs Heavy","Push Day 2","Pull + HIIT"],
+  p3:["Upper A Circuit","Lower A Quads","Upper B Shoulders","Lower B + HIIT","Full Body HIIT"]
+};
+
+var currentPhase = 'p1';
+var currentDayIdx = 0;
+
+/* ---- NAVIGATION ---- */
+function showPage(pageId) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].classList.remove('active');
+  }
+  var navItems = document.querySelectorAll('.nav-item');
+  for (var j = 0; j < navItems.length; j++) {
+    navItems[j].classList.remove('active');
+  }
+  document.getElementById('page-' + pageId).classList.add('active');
+  document.getElementById('nav-' + pageId).classList.add('active');
+  document.getElementById('scrollArea').scrollTop = 0;
+}
+
+// Attach nav events using addEventListener (works reliably on all mobile browsers)
+document.querySelectorAll('.nav-item').forEach(function(btn) {
+  btn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    showPage(this.getAttribute('data-page'));
+  });
+  btn.addEventListener('click', function() {
+    showPage(this.getAttribute('data-page'));
+  });
+});
+
+/* ---- SPLIT ---- */
+function renderSplit(phase) {
+  var sg = document.getElementById('splitGrid');
+  var html = '';
+  for (var i = 0; i < splits[phase].length; i++) {
+    var s = splits[phase][i];
+    html += '<div class="split-box"><div class="split-day-lbl">'+s.day+'</div><div class="split-muscle-lbl">'+s.muscle+'</div><div class="split-type-lbl">'+s.type+'</div></div>';
+  }
+  sg.innerHTML = html;
+}
+
+/* ---- WORKOUT ---- */
+function renderWorkout(phase, idx) {
+  var d = workoutData[phase][idx];
+  var html = '<div class="card-header"><div class="card-title">🏋️ '+d.focus+'</div><span class="card-badge" style="background:'+d.bc+';color:'+d.btc+'">'+d.badge+'</span></div>';
+  for (var i = 0; i < d.ex.length; i++) {
+    html += '<div class="ex-item"><div class="ex-num">'+(i+1)+'</div><span class="ex-name">'+d.ex[i].n+'</span><span class="ex-sets">'+d.ex[i].s+'</span></div>';
+  }
+  document.getElementById('workoutCard').innerHTML = html;
+}
+
+/* ---- PHASE TABS ---- */
+document.querySelectorAll('#phaseTabs .tab-btn').forEach(function(btn) {
+  btn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    setPhaseTab(this);
+  });
+  btn.addEventListener('click', function() {
+    setPhaseTab(this);
+  });
+});
+
+function setPhaseTab(btn) {
+  document.querySelectorAll('#phaseTabs .tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  currentPhase = btn.getAttribute('data-phase');
+  renderSplit(currentPhase);
+  renderWorkout(currentPhase, currentDayIdx);
+}
+
+/* ---- DAY TABS ---- */
+document.querySelectorAll('#dayTabs .tab-btn').forEach(function(btn) {
+  btn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    setDayTab(this);
+  });
+  btn.addEventListener('click', function() {
+    setDayTab(this);
+  });
+});
+
+function setDayTab(btn) {
+  document.querySelectorAll('#dayTabs .tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  currentDayIdx = parseInt(btn.getAttribute('data-dayidx'));
+  renderWorkout(currentPhase, currentDayIdx);
+}
+
+/* ---- SLIDER ---- */
+function getPhase(day) {
+  if (day <= 15) return 'p1';
+  if (day <= 30) return 'p2';
+  return 'p3';
+}
+function getPhaseName(p) {
+  return {p1:'Phase 1 — Foundation', p2:'Phase 2 — Strength', p3:'Phase 3 — Peak Burn'}[p];
+}
+
+function updateSlider(day) {
+  day = parseInt(day);
+  var pct = Math.max(2, Math.round((day / 45) * 100));
+  document.getElementById('headerBar').style.width = pct + '%';
+  document.getElementById('dayBadge').textContent = 'Day ' + day + ' / 45';
+  document.getElementById('progLabel').textContent = 'Progress: ' + pct + '% complete';
+  var phase = getPhase(day);
+  document.getElementById('sliderLabel').textContent = 'Day ' + day + ' — ' + getPhaseName(phase);
+  var g = (day - 1) % 5;
+  var focuses = dayFocusByPhase[phase];
+  document.getElementById('scheduleWorkout').textContent = focuses[g] || focuses[0];
+  var slider = document.getElementById('daySlider');
+  slider.style.background = 'linear-gradient(to right, #1D9E75 0%, #1D9E75 ' + pct + '%, #E0E0E0 ' + pct + '%, #E0E0E0 100%)';
+  ['p1','p2','p3'].forEach(function(p, i) {
+    var el = document.getElementById('pi' + (i + 1));
+    el.classList.remove('active-phase', 'done');
+    if (p === phase) { el.classList.add('active-phase'); }
+    else if ((p === 'p1' && day > 15) || (p === 'p2' && day > 30)) { el.classList.add('done'); }
+  });
+}
+
+document.getElementById('daySlider').addEventListener('input', function() {
+  updateSlider(this.value);
+});
+
+/* ---- INIT ---- */
+updateSlider(1);
+renderSplit('p1');
+renderWorkout('p1', 0);
+</script>
+</body>
+</html>
